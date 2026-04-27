@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460" role="img" aria-labelledby="title desc">
+  <title id="title">FreightGuard user flow</title>
+  <desc id="desc">Flow diagram showing how a user adds bills, the system validates them, and the review queue handles exceptions.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf7"/>
+      <stop offset="100%" stop-color="#eff6ff"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; filter: url(#shadow); }
+      .title { font: 700 28px Arial, sans-serif; fill: #0f172a; }
+      .card-title { font: 700 18px Arial, sans-serif; fill: #0f172a; }
+      .card-text { font: 400 13px Arial, sans-serif; fill: #334155; }
+      .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .pill { font: 700 12px Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="460" fill="url(#bg)"/>
+  <text class="title" x="64" y="72">Typical workflow</text>
+
+  <rect class="card" x="64" y="138" rx="18" ry="18" width="220" height="170"/>
+  <text class="card-title" x="92" y="182">1. Add Bills</text>
+  <text class="card-text" x="92" y="214">Manual form entry</text>
+  <text class="card-text" x="92" y="236">Paste JSON batch</text>
+  <text class="card-text" x="92" y="258">Upload CSV or JSON</text>
+  <rect x="92" y="274" rx="10" ry="10" width="98" height="26" fill="#dbeafe"/>
+  <text class="pill" x="107" y="291" fill="#1d4ed8">/add-bills</text>
+
+  <rect class="card" x="348" y="138" rx="18" ry="18" width="240" height="170"/>
+  <text class="card-title" x="376" y="182">2. Validate</text>
+  <text class="card-text" x="376" y="214">Carrier and contract match</text>
+  <text class="card-text" x="376" y="236">Shipment and duplicate checks</text>
+  <text class="card-text" x="376" y="258">Confidence and decisioning</text>
+  <rect x="376" y="274" rx="10" ry="10" width="134" height="26" fill="#e0f2fe"/>
+  <text class="pill" x="392" y="291" fill="#0369a1">LangGraph flow</text>
+
+  <rect class="card" x="652" y="98" rx="18" ry="18" width="220" height="110"/>
+  <text class="card-title" x="680" y="142">3A. Auto Decision</text>
+  <text class="card-text" x="680" y="174">Approved or disputed automatically</text>
+  <rect x="680" y="182" rx="10" ry="10" width="118" height="26" fill="#dcfce7"/>
+  <text class="pill" x="697" y="199" fill="#15803d">Dashboard</text>
+
+  <rect class="card" x="652" y="238" rx="18" ry="18" width="220" height="110"/>
+  <text class="card-title" x="680" y="282">3B. Human Review</text>
+  <text class="card-text" x="680" y="314">Analyst resolves exceptions manually</text>
+  <rect x="680" y="322" rx="10" ry="10" width="128" height="26" fill="#fef3c7"/>
+  <text class="pill" x="697" y="339" fill="#b45309">Review Queue</text>
+
+  <rect class="card" x="936" y="138" rx="18" ry="18" width="200" height="170"/>
+  <text class="card-title" x="964" y="182">4. Persist</text>
+  <text class="card-text" x="964" y="214">Audit trail</text>
+  <text class="card-text" x="964" y="236">Workflow state</text>
+  <text class="card-text" x="964" y="258">Validation evidence</text>
+  <text class="card-text" x="964" y="280">Operational metrics</text>
+
+  <path class="arrow" d="M284 223 H348"/>
+  <path class="arrow" d="M588 193 H652"/>
+  <path class="arrow" d="M588 263 H652"/>
+  <path class="arrow" d="M872 153 H936"/>
+  <path class="arrow" d="M872 293 H936"/>
+
+  <text x="530" y="382" font-family="Arial, sans-serif" font-size="14" fill="#475569">
+    Most of the financial logic is deterministic. LLM usage is limited to carrier-name normalization and matching support.
+  </text>
+</svg>

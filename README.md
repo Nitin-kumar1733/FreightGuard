@@ -2,6 +2,12 @@
 
 FreightGuard is a freight bill validation system with a LangGraph-backed review workflow. It ingests freight bills, matches them against carrier and contract data, validates billing details, and either auto-processes them or routes them into a human review queue.
 
+![FreightGuard architecture](docs/assets/freightguard-architecture.svg)
+
+## Visual Overview
+
+![FreightGuard workflow](docs/assets/freightguard-ui-flow.svg)
+
 ## Prerequisites
 
 - Docker Desktop running
