@@ -15,6 +15,12 @@ class Settings(BaseSettings):
     
     # Database
     DATABASE_URL: str = "postgresql://freightguard:freightguard_dev_pass@postgres:5432/freightguard"
+
+    # Host / public URL configuration
+    PUBLIC_PROTOCOL: str = "http"
+    PUBLIC_HOST: str = "127.0.0.1"
+    API_PORT: int = 8010
+    UI_PORT: int = 4000
     
     # LLM Configuration
     LLM_PROVIDER: Literal["ollama", "openai"] = "ollama"
@@ -42,7 +48,7 @@ class Settings(BaseSettings):
     # API Configuration
     API_TITLE: str = "FreightGuard API"
     API_VERSION: str = "1.0.0"
-    CORS_ORIGINS: str = "http://localhost:4000,http://127.0.0.1:4000,http://localhost:8010,http://127.0.0.1:8010"
+    CORS_ORIGINS: Optional[str] = None
     
     class Config:
         env_file = ".env"
@@ -53,6 +59,13 @@ class Settings(BaseSettings):
     def validate_threshold(cls, v: float) -> float:
         if not 0.0 <= v <= 1.0:
             raise ValueError("Threshold must be between 0.0 and 1.0")
+        return v
+
+    @field_validator("API_PORT", "UI_PORT", "OLLAMA_TIMEOUT")
+    @classmethod
+    def validate_positive_int(cls, v: int) -> int:
+        if v <= 0:
+            raise ValueError("Port and timeout values must be positive integers")
         return v
     
     @model_validator(mode="after")
@@ -74,11 +87,28 @@ class Settings(BaseSettings):
                     "DATABASE_URL contains 'localhost' in production mode.",
                     UserWarning
                 )
+            if self.PUBLIC_HOST in {"localhost", "127.0.0.1"}:
+                warnings.warn(
+                    "PUBLIC_HOST points to localhost in production mode.",
+                    UserWarning
+                )
         return self
     
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",")]
+        if self.CORS_ORIGINS:
+            return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+
+        generated = [
+            f"{self.PUBLIC_PROTOCOL}://{self.PUBLIC_HOST}:{self.UI_PORT}",
+            f"{self.PUBLIC_PROTOCOL}://{self.PUBLIC_HOST}:{self.API_PORT}",
+            f"{self.PUBLIC_PROTOCOL}://localhost:{self.UI_PORT}",
+            f"{self.PUBLIC_PROTOCOL}://localhost:{self.API_PORT}",
+            f"{self.PUBLIC_PROTOCOL}://127.0.0.1:{self.UI_PORT}",
+            f"{self.PUBLIC_PROTOCOL}://127.0.0.1:{self.API_PORT}",
+        ]
+        seen: set[str] = set()
+        return [origin for origin in generated if not (origin in seen or seen.add(origin))]
     
     @property
     def is_development(self) -> bool:
@@ -95,6 +125,14 @@ class Settings(BaseSettings):
             parts = self.DATABASE_URL.split("@")
             return f"***@{parts[-1]}"
         return self.DATABASE_URL
+
+    @property
+    def api_base_url(self) -> str:
+        return f"{self.PUBLIC_PROTOCOL}://{self.PUBLIC_HOST}:{self.API_PORT}"
+
+    @property
+    def ui_base_url(self) -> str:
+        return f"{self.PUBLIC_PROTOCOL}://{self.PUBLIC_HOST}:{self.UI_PORT}"
 
 
 settings = Settings()

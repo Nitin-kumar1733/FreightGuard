@@ -2,7 +2,16 @@
 
 set -euo pipefail
 
-API_URL="http://127.0.0.1:8010"
+if [ -f .env ]; then
+  set -a
+  . ./.env
+  set +a
+fi
+
+PUBLIC_PROTOCOL="${PUBLIC_PROTOCOL:-http}"
+PUBLIC_HOST="${PUBLIC_HOST:-127.0.0.1}"
+API_PORT="${API_PORT:-8010}"
+API_URL="${API_URL:-${PUBLIC_PROTOCOL}://${PUBLIC_HOST}:${API_PORT}}"
 API_V1="${API_URL}/api/v1"
 
 echo "Checking API health..."

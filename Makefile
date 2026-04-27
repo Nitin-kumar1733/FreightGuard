@@ -1,13 +1,22 @@
 .PHONY: help build up up-openai down logs logs-all health test clean shell db-shell seed migrate rebuild
 
+-include .env
+export
+
 COMPOSE := docker compose
-API_URL := http://127.0.0.1:8010
-UI_URL := http://127.0.0.1:4000
+PUBLIC_PROTOCOL ?= http
+PUBLIC_HOST ?= 127.0.0.1
+API_PORT ?= 8010
+UI_PORT ?= 4000
+OLLAMA_PORT ?= 11434
+API_URL := $(PUBLIC_PROTOCOL)://$(PUBLIC_HOST):$(API_PORT)
+UI_URL := $(PUBLIC_PROTOCOL)://$(PUBLIC_HOST):$(UI_PORT)
+OLLAMA_URL := $(PUBLIC_PROTOCOL)://$(PUBLIC_HOST):$(OLLAMA_PORT)
 
 help:
 	@echo "FreightGuard commands"
 	@echo ""
-	@echo "  make up           Start the local stack on fixed ports"
+	@echo "  make up           Start the stack using the host/IP configured in .env"
 	@echo "  make up-openai    Start the stack with OpenAI instead of Ollama"
 	@echo "  make down         Stop the stack"
 	@echo "  make build        Build images"
@@ -30,6 +39,7 @@ up:
 	$(COMPOSE) up --build -d
 	@echo "Waiting for services..."
 	@sleep 8
+	@echo "Public host: $(PUBLIC_HOST)"
 	@echo "API: $(API_URL)"
 	@echo "Docs: $(API_URL)/docs"
 	@echo "UI: $(UI_URL)"
@@ -39,6 +49,7 @@ up-openai:
 	LLM_PROVIDER=openai $(COMPOSE) up --build -d postgres app ui
 	@echo "Waiting for services..."
 	@sleep 8
+	@echo "Public host: $(PUBLIC_HOST)"
 	@echo "API: $(API_URL)"
 	@echo "Docs: $(API_URL)/docs"
 	@echo "UI: $(UI_URL)"
@@ -64,7 +75,7 @@ health:
 	@$(COMPOSE) exec postgres pg_isready -U freightguard
 	@if $(COMPOSE) ps --services --filter status=running | grep -qx 'ollama'; then \
 		echo "Ollama"; \
-		curl -fsS http://127.0.0.1:11434/api/tags > /dev/null || (echo "Ollama check failed" && exit 1); \
+		curl -fsS $(OLLAMA_URL)/api/tags > /dev/null || (echo "Ollama check failed" && exit 1); \
 		echo "ok"; \
 	else \
 		echo "Ollama"; \
@@ -95,5 +106,6 @@ clean:
 rebuild:
 	$(COMPOSE) down
 	$(COMPOSE) up --build -d
+	@echo "Public host: $(PUBLIC_HOST)"
 	@echo "API: $(API_URL)"
 	@echo "UI: $(UI_URL)"

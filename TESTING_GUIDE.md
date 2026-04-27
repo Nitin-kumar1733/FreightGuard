@@ -1,14 +1,14 @@
 # FreightGuard Testing Guide
 
 This guide covers:
-- local URLs
+- runtime URLs
 - API endpoints
 - request input schemas
 - sample `curl` commands
 - sample file formats
 - UI testing flow
 
-## Local URLs
+## Runtime URLs
 
 After starting the stack with:
 
@@ -17,17 +17,23 @@ make up
 ```
 
 Use:
-- UI: [http://127.0.0.1:4000](http://127.0.0.1:4000)
-- Add Bills: [http://127.0.0.1:4000/add-bills](http://127.0.0.1:4000/add-bills)
-- API: [http://127.0.0.1:8010](http://127.0.0.1:8010)
-- API Docs: [http://127.0.0.1:8010/docs](http://127.0.0.1:8010/docs)
+- UI: `http://<PUBLIC_HOST>:<UI_PORT>`
+- Add Bills: `http://<PUBLIC_HOST>:<UI_PORT>/add-bills`
+- API: `http://<PUBLIC_HOST>:<API_PORT>`
+- API Docs: `http://<PUBLIC_HOST>:<API_PORT>/docs`
+
+For your VM configuration:
+- UI: [http://10.247.4.136:4000](http://10.247.4.136:4000)
+- Add Bills: [http://10.247.4.136:4000/add-bills](http://10.247.4.136:4000/add-bills)
+- API: [http://10.247.4.136:8010](http://10.247.4.136:8010)
+- API Docs: [http://10.247.4.136:8010/docs](http://10.247.4.136:8010/docs)
 
 ## API Testing
 
 ### 1. Health Check
 
 ```bash
-curl http://127.0.0.1:8010/health
+curl http://10.247.4.136:8010/health
 ```
 
 Expected:
@@ -37,7 +43,7 @@ Expected:
 ### 2. Metrics Summary
 
 ```bash
-curl http://127.0.0.1:8010/metrics/summary
+curl http://10.247.4.136:8010/metrics/summary
 ```
 
 Expected:
@@ -100,7 +106,7 @@ POST /api/v1/freight-bills
 Test:
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/freight-bills \
+curl -X POST http://10.247.4.136:8010/api/v1/freight-bills \
   -H "Content-Type: application/json" \
   -d '{
     "carrier_name": "Safexpress Logistics",
@@ -176,7 +182,7 @@ Input schema:
 Test:
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/freight-bills/import \
+curl -X POST http://10.247.4.136:8010/api/v1/freight-bills/import \
   -H "Content-Type: application/json" \
   -d '{
     "bills": [
@@ -314,14 +320,14 @@ Safexpress Logistics,CSV-001,2025-02-15,DEL-BLR,850,15,kg,12750,1020,2479,16249
 Test upload:
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/freight-bills/upload \
+curl -X POST http://10.247.4.136:8010/api/v1/freight-bills/upload \
   -F "file=@bills.json"
 ```
 
 or:
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/freight-bills/upload \
+curl -X POST http://10.247.4.136:8010/api/v1/freight-bills/upload \
   -F "file=@bills.csv"
 ```
 
@@ -336,7 +342,7 @@ GET /api/v1/freight-bills/{freight_bill_id}
 Test:
 
 ```bash
-curl http://127.0.0.1:8010/api/v1/freight-bills/<freight_bill_id>
+curl http://10.247.4.136:8010/api/v1/freight-bills/<freight_bill_id>
 ```
 
 Expected response sections:
@@ -360,11 +366,11 @@ Query params:
 Tests:
 
 ```bash
-curl "http://127.0.0.1:8010/api/v1/review-queue?status=pending"
+curl "http://10.247.4.136:8010/api/v1/review-queue?status=pending"
 ```
 
 ```bash
-curl "http://127.0.0.1:8010/api/v1/review-queue?status=pending&priority=high"
+curl "http://10.247.4.136:8010/api/v1/review-queue?status=pending&priority=high"
 ```
 
 ### 8. Submit Human Review
@@ -401,7 +407,7 @@ Allowed `decision` values:
 Test:
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/review/<freight_bill_id> \
+curl -X POST http://10.247.4.136:8010/api/v1/review/<freight_bill_id> \
   -H "Content-Type: application/json" \
   -d '{
     "decision": "approve",
@@ -418,7 +424,7 @@ curl -X POST http://127.0.0.1:8010/api/v1/review/<freight_bill_id> \
 Open:
 
 ```txt
-http://127.0.0.1:4000
+http://10.247.4.136:4000
 ```
 
 Check:
@@ -431,7 +437,7 @@ Check:
 Open:
 
 ```txt
-http://127.0.0.1:4000/add-bills
+http://10.247.4.136:4000/add-bills
 ```
 
 Check:
@@ -489,7 +495,7 @@ Expected:
 Open:
 
 ```txt
-http://127.0.0.1:4000/review-queue
+http://10.247.4.136:4000/review-queue
 ```
 
 Check:
@@ -520,6 +526,6 @@ Check:
 
 ## Notes
 
-- API docs are also available at [http://127.0.0.1:8010/docs](http://127.0.0.1:8010/docs)
+- API docs are also available at [http://10.247.4.136:8010/docs](http://10.247.4.136:8010/docs)
 - The upload endpoint parses only structured `.json` and `.csv`
 - UI submission and API submission both end up in the same backend workflow

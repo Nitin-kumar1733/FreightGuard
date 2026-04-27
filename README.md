@@ -8,6 +8,16 @@ FreightGuard is a freight bill validation system with a LangGraph-backed review 
 
 ![FreightGuard workflow](docs/assets/freightguard-ui-flow.svg)
 
+## UI Screens
+
+### Dashboard
+
+![FreightGuard dashboard preview](docs/assets/dashboard-preview.svg)
+
+### Add Bills
+
+![FreightGuard add bills preview](docs/assets/add-bills-preview.svg)
+
 ## Prerequisites
 
 - Docker Desktop running
@@ -16,17 +26,51 @@ FreightGuard is a freight bill validation system with a LangGraph-backed review 
   - `8010` for the API
   - `11434` for Ollama
 
+## Host Configuration
+
+FreightGuard now reads host exposure from `.env`, so you can run it on `localhost` or on a VM IP.
+
+Recommended `.env` values:
+
+Local-only access:
+
+```env
+HOST_BIND_IP=127.0.0.1
+PUBLIC_HOST=127.0.0.1
+API_PORT=8010
+UI_PORT=4000
+OLLAMA_PORT=11434
+```
+
+VM/server access:
+
+```env
+HOST_BIND_IP=0.0.0.0
+PUBLIC_HOST=10.247.4.136
+API_PORT=8010
+UI_PORT=4000
+OLLAMA_PORT=11434
+```
+
+`HOST_BIND_IP` controls which network interface Docker binds to. `PUBLIC_HOST` controls the URLs printed by `make up`, the URLs used in docs, and the host/IP you should open in the browser.
+
 ## Local Run
 
 FreightGuard supports two LLM modes:
 - `ollama` for local model inference
 - `openai` for OpenAI API integration
 
-The stack always runs with these fixed URLs:
-- API: [http://127.0.0.1:8010](http://127.0.0.1:8010)
-- Docs: [http://127.0.0.1:8010/docs](http://127.0.0.1:8010/docs)
-- UI: [http://127.0.0.1:4000](http://127.0.0.1:4000)
-- Add Bills: [http://127.0.0.1:4000/add-bills](http://127.0.0.1:4000/add-bills)
+The runtime URLs come from `.env`:
+- API: `http://<PUBLIC_HOST>:<API_PORT>`
+- Docs: `http://<PUBLIC_HOST>:<API_PORT>/docs`
+- UI: `http://<PUBLIC_HOST>:<UI_PORT>`
+- Add Bills: `http://<PUBLIC_HOST>:<UI_PORT>/add-bills`
+
+For your VM example:
+- API: [http://10.247.4.136:8010](http://10.247.4.136:8010)
+- Docs: [http://10.247.4.136:8010/docs](http://10.247.4.136:8010/docs)
+- UI: [http://10.247.4.136:4000](http://10.247.4.136:4000)
+- Add Bills: [http://10.247.4.136:4000/add-bills](http://10.247.4.136:4000/add-bills)
 
 ### Start with Ollama
 
@@ -34,6 +78,13 @@ The stack always runs with these fixed URLs:
 
 ```bash
 cp .env.example .env
+```
+
+If you are starting this on your VM, update `.env` before `make up`:
+
+```env
+HOST_BIND_IP=0.0.0.0
+PUBLIC_HOST=10.247.4.136
 ```
 
 2. Start the full stack:
@@ -112,7 +163,7 @@ make health
 ### Single bill
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/freight-bills \
+curl -X POST http://10.247.4.136:8010/api/v1/freight-bills \
   -H "Content-Type: application/json" \
   -d '{
     "carrier_name": "Safexpress Logistics",
@@ -132,7 +183,7 @@ curl -X POST http://127.0.0.1:8010/api/v1/freight-bills \
 ### Batch JSON import
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/freight-bills/import \
+curl -X POST http://10.247.4.136:8010/api/v1/freight-bills/import \
   -H "Content-Type: application/json" \
   -d '{
     "bills": [
@@ -156,7 +207,7 @@ curl -X POST http://127.0.0.1:8010/api/v1/freight-bills/import \
 ### File upload
 
 ```bash
-curl -X POST http://127.0.0.1:8010/api/v1/freight-bills/upload \
+curl -X POST http://10.247.4.136:8010/api/v1/freight-bills/upload \
   -F "file=@bills.json"
 ```
 
